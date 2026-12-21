@@ -53,7 +53,8 @@ function Send-ViaOutlook($file) {
     $mail.To      = $KindleAddress
     # WICHTIG: Betreff NICHT "convert" - sonst wird das PDF umgewandelt und man kann nicht mehr direkt auf die Seite schreiben
     $mail.Subject = $file.BaseName
-    $mail.Body    = " "
+    $mail.BodyFormat = 1   # Nur-Text: verhindert winmail.dat, mit der Amazon den Anhang nicht findet
+    $mail.Body    = "PDF fuer Kindle Scribe"
     [void]$mail.Attachments.Add($file.FullName)
     $mail.Send()
 }

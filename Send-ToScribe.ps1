@@ -39,7 +39,11 @@ function Send-ViaOutlook($file) {
     $mail = $ol.CreateItem(0)
     # Absenderkonto wählen, falls mehrere Konten in Outlook
     $acct = $ol.Session.Accounts | Where-Object { $_.SmtpAddress -ieq $SenderAddress } | Select-Object -First 1
-    if ($acct) { $mail.SendUsingAccount = $acct }
+    if (-not $acct) {
+        $vorhanden = ($ol.Session.Accounts | ForEach-Object { $_.SmtpAddress }) -join ", "
+        throw "Konto $SenderAddress nicht in Outlook gefunden. Vorhandene Konten: $vorhanden"
+    }
+    $mail.SendUsingAccount = $acct
     $mail.To      = $KindleAddress
     # WICHTIG: Betreff NICHT "convert" - sonst wird das PDF umgewandelt und man kann nicht mehr direkt auf die Seite schreiben
     $mail.Subject = $file.BaseName

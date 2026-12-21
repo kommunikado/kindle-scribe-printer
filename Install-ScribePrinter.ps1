@@ -1,5 +1,5 @@
-<#
-  Install-ScribePrinter.ps1  – einmal ALS ADMINISTRATOR ausführen
+﻿<#
+  Install-ScribePrinter.ps1  - einmal ALS ADMINISTRATOR ausführen
   Legt den Drucker "Kindle Scribe" an (Treiber: Microsoft Print To PDF).
   Der Drucker schreibt jeden Druckauftrag ohne Dialog in eine feste Datei;
   Watch-ScribeFolder.ps1 prüft sie (echtes PDF?) und schickt sie an den Scribe.
@@ -22,7 +22,7 @@ $acl.AddAccessRule($rule); Set-Acl $SpoolDir $acl
 
 # Treiber prüfen
 if (-not (Get-PrinterDriver -Name "Microsoft Print To PDF" -ErrorAction SilentlyContinue)) {
-    Write-Host "Treiber 'Microsoft Print To PDF' fehlt – aktivieren unter Windows-Features > 'Microsoft Print to PDF'." -ForegroundColor Red
+    Write-Host "Treiber 'Microsoft Print To PDF' fehlt - aktivieren unter Windows-Features > 'Microsoft Print to PDF'." -ForegroundColor Red
     exit 1
 }
 

@@ -1,4 +1,4 @@
-<#
+﻿<#
   Send-ToScribe.ps1
   Schickt PDFs per "Send to Kindle"-Mail an den Kindle Scribe.
   Absender: deine bei Amazon freigegebene Adresse (muss bei Amazon als genehmigter Absender eingetragen sein)
@@ -41,7 +41,7 @@ function Send-ViaOutlook($file) {
     $acct = $ol.Session.Accounts | Where-Object { $_.SmtpAddress -ieq $SenderAddress } | Select-Object -First 1
     if ($acct) { $mail.SendUsingAccount = $acct }
     $mail.To      = $KindleAddress
-    # WICHTIG: Betreff NICHT "convert" – sonst wird das PDF umgewandelt und man kann nicht mehr direkt auf die Seite schreiben
+    # WICHTIG: Betreff NICHT "convert" - sonst wird das PDF umgewandelt und man kann nicht mehr direkt auf die Seite schreiben
     $mail.Subject = $file.BaseName
     $mail.Body    = " "
     [void]$mail.Attachments.Add($file.FullName)

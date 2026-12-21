@@ -1,5 +1,5 @@
-<#
-  Install-ScribeTools.ps1  – einmal ausführen (normaler Benutzer, kein Admin nötig)
+﻿<#
+  Install-ScribeTools.ps1  - einmal ausführen (normaler Benutzer, kein Admin nötig)
   1. Rechtsklick-Menü: Senden an > "Kindle Scribe"
   2. Hot-Folder "An Kindle Scribe" auf dem Desktop + Autostart-Überwachung (virtueller Drucker)
 #>

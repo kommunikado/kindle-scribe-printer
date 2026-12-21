@@ -1,4 +1,4 @@
-<#
+﻿<#
   Watch-ScribeFolder.ps1
   Läuft im Hintergrund (Autostart über Install-ScribeTools.ps1) und überwacht:
    1. den Drucker "Kindle Scribe" (Ausgabedatei C:\ProgramData\KindleScribe\druckauftrag.pdf)

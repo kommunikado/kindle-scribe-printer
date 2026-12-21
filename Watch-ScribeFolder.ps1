@@ -80,7 +80,9 @@ function Check-Printer {
     } catch {}
 
     if (Test-Path $PortFile) {
-        if (Get-PrintJob -PrinterName $PrinterName -ErrorAction SilentlyContinue) { return }  # noch im Druck
+        $aktiv = Get-PrintJob -PrinterName $PrinterName -ErrorAction SilentlyContinue |
+                 Where-Object { "$($_.JobStatus)" -match "Spooling|Printing" }
+        if ($aktiv) { return }  # noch im Druck
         if (-not (Wait-FileReady $PortFile)) { return }
         $base   = Get-SafeName $script:lastDocName
         $staged = Join-Path $Stage ("{0}_{1:HHmmss}.pdf" -f $base, (Get-Date))
@@ -98,9 +100,13 @@ function Check-Folder {
     }
 }
 
+# nur eine Instanz gleichzeitig
+$mutex = New-Object System.Threading.Mutex($false, "Local\KindleScribeWatcher")
+if (-not $mutex.WaitOne(0)) { exit 0 }
+
 Log "Überwachung gestartet"
 while ($true) {
-    Check-Printer
-    Check-Folder
+    try { Check-Printer } catch { Log "FEHLER Drucker: $($_.Exception.Message) [Zeile $($_.InvocationInfo.ScriptLineNumber)]"; Start-Sleep -Seconds 5 }
+    try { Check-Folder }  catch { Log "FEHLER Ordner: $($_.Exception.Message) [Zeile $($_.InvocationInfo.ScriptLineNumber)]"; Start-Sleep -Seconds 5 }
     Start-Sleep -Seconds 1
 }

@@ -24,9 +24,13 @@ Write-Host "OK: Rechtsklick > Senden an > Kindle Scribe"
 
 # 2) Hot-Folder-Überwachung bei jeder Anmeldung starten
 $action  = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Dir\Watch-ScribeFolder.ps1`""
-$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$set     = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-Register-ScheduledTask -TaskName "Kindle Scribe Hot-Folder" -Action $action -Trigger $trigger -Settings $set -Force | Out-Null
+$logon   = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+# zusätzlich alle 5 Minuten: läuft die Überwachung nicht mehr, wird sie neu gestartet
+$wieder  = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
+$set     = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+             -MultipleInstances IgnoreNew -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable
+$princ   = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
+Register-ScheduledTask -TaskName "Kindle Scribe Hot-Folder" -Action $action -Trigger @($logon, $wieder) -Settings $set -Principal $princ -Force | Out-Null
 Start-ScheduledTask -TaskName "Kindle Scribe Hot-Folder"
 Write-Host "OK: Ordner 'An Kindle Scribe' auf dem Desktop wird überwacht"
 

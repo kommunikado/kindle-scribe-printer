@@ -17,7 +17,7 @@ if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
 # Ordner anlegen, Schreibrechte für alle (der Druckspooler muss hineinschreiben dürfen)
 New-Item -ItemType Directory -Force -Path $SpoolDir | Out-Null
 $acl  = Get-Acl $SpoolDir
-$rule = New-Object Security.AccessControl.FileSystemAccessRule("*S-1-1-0", "Modify", "ContainerInherit,ObjectInherit", "None", "Allow")
+$rule = New-Object Security.AccessControl.FileSystemAccessRule((New-Object Security.Principal.SecurityIdentifier("S-1-1-0")), "Modify", "ContainerInherit,ObjectInherit", "None", "Allow")
 $acl.AddAccessRule($rule); Set-Acl $SpoolDir $acl
 
 # Treiber prüfen

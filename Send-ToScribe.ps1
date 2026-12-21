@@ -36,26 +36,39 @@ if ($pdfs.Count -eq 0) { Log "Keine PDF-Dateien übergeben."; exit 1 }
 
 function Send-ViaOutlook($file) {
     $ol   = New-Object -ComObject Outlook.Application
-    $mail = $ol.CreateItem(0)
-    # Absenderkonto wählen, falls mehrere Konten in Outlook
-    $acct = $ol.Session.Accounts | Where-Object { $_.SmtpAddress -ieq $SenderAddress } | Select-Object -First 1
+    $ns   = $ol.GetNamespace("MAPI")
+    $acct = $null
+    foreach ($a in $ns.Accounts) { if ($a.SmtpAddress -ieq $SenderAddress) { $acct = $a; break } }
     if (-not $acct) {
-        $vorhanden = ($ol.Session.Accounts | ForEach-Object { $_.SmtpAddress }) -join ", "
+        $vorhanden = (@($ns.Accounts) | ForEach-Object { $_.SmtpAddress }) -join ", "
         throw "Konto $SenderAddress nicht in Outlook gefunden. Vorhandene Konten: $vorhanden"
     }
-    # Bekannter PowerShell/Outlook-Fehler: "$mail.SendUsingAccount = $acct" wird still ignoriert.
-    # Deshalb über InvokeMember setzen und danach prüfen.
-    [void]$mail.GetType().InvokeMember("SendUsingAccount", [Reflection.BindingFlags]::SetProperty, $null, $mail, @($acct))
-    $tatsaechlich = $mail.GetType().InvokeMember("SendUsingAccount", [Reflection.BindingFlags]::GetProperty, $null, $mail, $null)
-    if (-not $tatsaechlich -or $tatsaechlich.SmtpAddress -ine $SenderAddress) {
-        throw "Absender konnte nicht auf $SenderAddress gesetzt werden"
+
+    # Mail direkt im Postfach des Absenderkontos anlegen (Entwürfe dieses Kontos).
+    # Dann sendet Outlook automatisch über dieses Konto - zuverlässiger als SendUsingAccount aus PowerShell.
+    $mail = $null
+    try {
+        $drafts = $acct.DeliveryStore.GetDefaultFolder(16)   # 16 = Entwürfe
+        $mail   = $drafts.Items.Add(0)                        # 0 = E-Mail
+    } catch {
+        $mail = $ol.CreateItem(0)
     }
+    try { $mail.SendUsingAccount = $acct } catch { }
+
     $mail.To      = $KindleAddress
     # WICHTIG: Betreff NICHT "convert" - sonst wird das PDF umgewandelt und man kann nicht mehr direkt auf die Seite schreiben
     $mail.Subject = $file.BaseName
     $mail.BodyFormat = 1   # Nur-Text: verhindert winmail.dat, mit der Amazon den Anhang nicht findet
     $mail.Body    = "PDF fuer Kindle Scribe"
     [void]$mail.Attachments.Add($file.FullName)
+
+    # Kontrolle: über welches Konto geht die Mail raus?
+    $ueber = $null
+    try { $ueber = $mail.SendUsingAccount.SmtpAddress } catch { }
+    if ($ueber -and $ueber -ine $SenderAddress) {
+        $mail.Delete()
+        throw "Outlook wollte über $ueber statt $SenderAddress senden - abgebrochen"
+    }
     $mail.Send()
 }
 

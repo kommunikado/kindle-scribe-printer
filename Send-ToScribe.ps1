@@ -43,7 +43,13 @@ function Send-ViaOutlook($file) {
         $vorhanden = ($ol.Session.Accounts | ForEach-Object { $_.SmtpAddress }) -join ", "
         throw "Konto $SenderAddress nicht in Outlook gefunden. Vorhandene Konten: $vorhanden"
     }
-    $mail.SendUsingAccount = $acct
+    # Bekannter PowerShell/Outlook-Fehler: "$mail.SendUsingAccount = $acct" wird still ignoriert.
+    # Deshalb über InvokeMember setzen und danach prüfen.
+    [void]$mail.GetType().InvokeMember("SendUsingAccount", [Reflection.BindingFlags]::SetProperty, $null, $mail, @($acct))
+    $tatsaechlich = $mail.GetType().InvokeMember("SendUsingAccount", [Reflection.BindingFlags]::GetProperty, $null, $mail, $null)
+    if (-not $tatsaechlich -or $tatsaechlich.SmtpAddress -ine $SenderAddress) {
+        throw "Absender konnte nicht auf $SenderAddress gesetzt werden"
+    }
     $mail.To      = $KindleAddress
     # WICHTIG: Betreff NICHT "convert" - sonst wird das PDF umgewandelt und man kann nicht mehr direkt auf die Seite schreiben
     $mail.Subject = $file.BaseName

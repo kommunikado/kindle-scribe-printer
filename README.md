@@ -10,7 +10,7 @@ Uses Amazon's *Send to Kindle* e-mail service, so PDFs arrive **annotatable** (y
 - **Virtual printer "Kindle Scribe"** in every print dialog (based on the built-in *Microsoft Print to PDF* driver – no third-party drivers)
 - **PDF check** before sending: only complete, valid PDFs (`%PDF-` header + `%%EOF`) are sent; everything else goes to a `rejected` folder
 - **Right-click → Send to → Kindle Scribe** for existing PDFs (original file, best quality)
-- **Hot folder** "An Kindle Scribe" on the desktop – drop a PDF in, it gets sent
+- **Hot folder** "Kindle Scribe" in Documents – drop a PDF in, it gets sent
 - Sends via **classic Outlook** (no password stored) or **SMTP** (credential stored encrypted with DPAPI)
 - Subject is deliberately **not** `convert`, so PDFs stay in original layout
 - Files over 50 MB (e-mail limit) are skipped and logged
@@ -63,9 +63,9 @@ Drucker **„Kindle Scribe“** für Windows: aus jedem Programm drucken, das PD
 
 - Drucken → Drucker „Kindle Scribe“
 - Vorhandene PDFs: Rechtsklick → Senden an → Kindle Scribe
-- Oder Datei in den Desktop-Ordner „An Kindle Scribe“ legen
+- Oder Datei in den Ordner „Kindle Scribe“ in Dokumente legen
 
-Nicht-PDFs landen in `An Kindle Scribe\abgelehnt`, gesendete Dateien in `…\gesendet`.
+Nicht-PDFs landen in `Dokumente\Kindle Scribe\abgelehnt`, gesendete Dateien in `…\gesendet`.
 
 ## License
 

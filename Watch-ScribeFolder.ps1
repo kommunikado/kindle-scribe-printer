@@ -2,7 +2,7 @@
   Watch-ScribeFolder.ps1
   Läuft im Hintergrund (Autostart über Install-ScribeTools.ps1) und überwacht:
    1. den Drucker "Kindle Scribe" (Ausgabedatei C:\ProgramData\KindleScribe\druckauftrag.pdf)
-   2. den Ordner "An Kindle Scribe" auf dem Desktop
+   2. den Ordner "Kindle Scribe" in Dokumente
   Jede Datei wird geprüft (echtes, vollständiges PDF?) und dann an den Scribe geschickt.
   Was kein PDF ist, wird NICHT gesendet, sondern in "abgelehnt" verschoben.
 #>
@@ -12,7 +12,7 @@ $SendScript  = Join-Path $ScriptDir "Send-ToScribe.ps1"
 $PrinterName = "Kindle Scribe"
 $PortFile    = "C:\ProgramData\KindleScribe\druckauftrag.pdf"
 
-$HotFolder   = Join-Path ([Environment]::GetFolderPath("Desktop")) "An Kindle Scribe"
+$HotFolder   = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Kindle Scribe"
 $DoneFolder  = Join-Path $HotFolder "gesendet"
 $RejFolder   = Join-Path $HotFolder "abgelehnt"
 $Stage       = Join-Path $env:TEMP "KindleScribe"

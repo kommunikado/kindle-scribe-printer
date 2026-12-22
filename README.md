@@ -33,7 +33,7 @@ If scripts are blocked: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 ## How it works
 
 The printer uses a local *file port* (`C:\ProgramData\KindleScribe\druckauftrag.pdf`), so printing writes the PDF without a save dialog.
-`Watch-ScribeFolder.ps1` runs at logon, picks up the file (named after the print job's document name), validates it, sends it via `Send-ToScribe.ps1` and archives it.
+`Watch-ScribeFolder.ps1` runs at logon (started invisibly via `Start-unsichtbar.vbs`, so no console window flashes), picks up the file (named after the print job's document name), validates it, sends it via `Send-ToScribe.ps1` and archives it.
 
 Log: `%APPDATA%\KindleScribe\send.log`
 

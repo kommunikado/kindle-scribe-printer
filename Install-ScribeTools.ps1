@@ -23,7 +23,13 @@ $lnk.Save()
 Write-Host "OK: Rechtsklick > Senden an > Kindle Scribe"
 
 # 2) Hot-Folder-Überwachung bei jeder Anmeldung starten
-$action  = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Dir\Watch-ScribeFolder.ps1`""
+# Unsichtbarer Start: powershell.exe -WindowStyle Hidden lässt beim Start kurz ein Fenster aufblitzen.
+# Deshalb startet die Aufgabe einen kleinen VBS-Starter, der PowerShell ganz ohne Fenster aufruft (Stil 0)
+# und wartet, bis das Skript endet.
+$vbs = Join-Path $Dir "Start-unsichtbar.vbs"
+$befehl = ("`"$ps`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Dir\Watch-ScribeFolder.ps1`"").Replace('"', '""')
+@('Set sh = CreateObject("WScript.Shell")', ('WScript.Quit sh.Run("' + $befehl + '", 0, True)')) | Out-File -LiteralPath $vbs -Encoding Unicode
+$action  = New-ScheduledTaskAction -Execute "$env:WINDIR\System32\wscript.exe" -Argument "`"$vbs`""
 $logon   = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 # zusätzlich alle 5 Minuten: läuft die Überwachung nicht mehr, wird sie neu gestartet
 $wieder  = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)

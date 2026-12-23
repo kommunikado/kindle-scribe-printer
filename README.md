@@ -37,6 +37,10 @@ The printer uses a local *file port* (`C:\ProgramData\KindleScribe\druckauftrag.
 
 Log: `%APPDATA%\KindleScribe\send.log`
 
+## iPhone
+
+A Shortcuts recipe and a [Scriptable](https://scriptable.app) script with home-screen widget are in [`iphone/`](iphone/) (instructions in German).
+
 ## Uninstall
 
 ```powershell

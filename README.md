@@ -3,6 +3,8 @@
 Print from any Windows app straight to your **Kindle Scribe** – or right-click any PDF and send it.
 Uses Amazon's *Send to Kindle* e-mail service, so PDFs arrive **annotatable** (you can write directly on the page).
 
+![Print from any app to your Kindle Scribe, PDF is checked and sent, then you write on it](docs/demo.gif)
+
 *Deutsche Anleitung weiter unten.*
 
 ## Features

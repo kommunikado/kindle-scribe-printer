@@ -28,12 +28,17 @@ Datei: [`An Kindle Scribe.js`](An%20Kindle%20Scribe.js)
 
 1. In [Scriptable](https://scriptable.app) ein neues Skript anlegen und den Inhalt einfügen (oder die Datei nach *iCloud Drive → Scriptable* legen).
 2. `KINDLE_ADRESSE` oben eintragen.
-3. Skript-Einstellungen → **Share Sheet Inputs → File URLs** einschalten.
+3. Skript-Einstellungen → **Share Sheet Inputs**: File URLs, Images, Text und URLs einschalten.
 4. Optional: kleines Scriptable-Widget auf den Home-Bildschirm, Skript „An Kindle Scribe“ wählen.
 
 Funktionen:
 - Widget antippen → PDF-Auswahl (Mehrfachauswahl)
 - Teilen → Scriptable → schickt die geteilten PDFs
-- Prüft vorher: echtes PDF (`%PDF-`-Header), max. 50 MB, max. 25 Anhänge
+- Prüft jede Datei: echtes PDF (`%PDF-`-Header)? Wenn nein, wird umgewandelt:
+  - Bilder (JPG, PNG, HEIC, GIF …) und Fotos aus dem Teilen-Menü → PDF-Seite (DIN A4)
+  - Text und Textdateien → PDF (DIN A4, Umlaute korrekt)
+  - Links auf PDFs werden geladen und geprüft
+  - Word/Excel/Webseiten kann Scriptable nicht umwandeln → dafür Variante A (Kurzbefehl)
+- Grenzen: max. 50 MB pro Datei, max. 25 Anhänge
 
 Einschränkung: Scriptable darf Mails nicht still versenden – die Mail öffnet sich fertig ausgefüllt, du tippst nur „Senden“.

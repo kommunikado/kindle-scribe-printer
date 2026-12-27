@@ -11,7 +11,7 @@ Uses Amazon's *Send to Kindle* e-mail service, so PDFs arrive **annotatable** (y
 
 - **Virtual printer "Kindle Scribe"** in every print dialog (based on the built-in *Microsoft Print to PDF* driver – no third-party drivers)
 - **PDF check** before sending: only complete, valid PDFs (`%PDF-` header + `%%EOF`) are sent; everything else goes to a `rejected` folder
-- **Right-click → Send to → Kindle Scribe** for existing PDFs (original file, best quality)
+- **Right-click → Send to → Kindle Scribe** for existing PDFs (original file, best quality) – Word, Excel, PowerPoint, images and text files are **converted to PDF automatically**
 - **Hot folder** "Kindle Scribe" in Documents – drop a PDF in, it gets sent
 - Sends via **classic Outlook** (no password stored) or **SMTP** (credential stored encrypted with DPAPI)
 - Subject is deliberately **not** `convert`, so PDFs stay in original layout
@@ -71,7 +71,9 @@ Drucker **„Kindle Scribe“** für Windows: aus jedem Programm drucken, das PD
 - Vorhandene PDFs: Rechtsklick → Senden an → Kindle Scribe
 - Oder Datei in den Ordner „Kindle Scribe“ in Dokumente legen
 
-Nicht-PDFs landen in `Dokumente\Kindle Scribe\abgelehnt`, gesendete Dateien in `…\gesendet`.
+Word-, Excel-, PowerPoint-Dateien, Bilder und Textdateien werden automatisch in PDF umgewandelt (Office muss installiert sein).
+
+Nicht umwandelbare Dateien landen in `Dokumente\Kindle Scribe\abgelehnt`, gesendete Dateien in `…\gesendet`.
 
 ## License
 

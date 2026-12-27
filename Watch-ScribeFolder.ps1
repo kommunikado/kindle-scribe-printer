@@ -59,15 +59,16 @@ function Get-SafeName($name) {
 }
 
 function Send-AndFile($path, $baseName) {
-    if (-not (Test-IsPdf $path)) {
-        Log "ABGELEHNT (kein gültiges PDF): $path"
-        Move-Item -LiteralPath $path -Destination (Join-Path $RejFolder (Split-Path $path -Leaf)) -Force
-        return
-    }
+    # Prüfung und ggf. Umwandlung in PDF übernimmt Send-ToScribe.ps1
+    $ext = [IO.Path]::GetExtension($path)
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $SendScript $path
-    $dest = Join-Path $DoneFolder ("{0:yyyyMMdd-HHmmss}_{1}.pdf" -f (Get-Date), $baseName)
-    if ($LASTEXITCODE -eq 0) { Move-Item -LiteralPath $path -Destination $dest -Force }
-    else { Log "Senden fehlgeschlagen, Datei bleibt liegen: $path" }
+    if ($LASTEXITCODE -eq 0) {
+        $dest = Join-Path $DoneFolder ("{0:yyyyMMdd-HHmmss}_{1}{2}" -f (Get-Date), $baseName, $ext)
+        Move-Item -LiteralPath $path -Destination $dest -Force
+    } else {
+        Log "Nicht gesendet (kein PDF und nicht umwandelbar, oder Sendefehler): $path"
+        Move-Item -LiteralPath $path -Destination (Join-Path $RejFolder (Split-Path $path -Leaf)) -Force
+    }
 }
 
 # ---------- Druckerausgabe abholen ----------

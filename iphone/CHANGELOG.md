@@ -2,6 +2,11 @@
 
 Alle Änderungen am Scriptable-Skript, neueste oben. Versionen nach dem Schema Haupt.Neben.Fehlerbehebung.
 
+## [1.3.0] – 30.12.2026
+### Neu
+- Ordner-Lesezeichen: Gibt es in Scriptable unter Einstellungen → File Bookmarks ein Lesezeichen namens „Kindle“ (z. B. auf einen OneDrive-Ordner), zeigt das Widget beim Antippen direkt die Dateien darin, die neuesten oben (bis zu 15). „Andere Datei wählen …“ öffnet weiterhin die normale Dateiauswahl.
+- Fehlt das Lesezeichen oder ist der Ordner nicht erreichbar, öffnet sich wie bisher die normale Dateiauswahl (mit Hinweis).
+
 ## [1.2.0] – 30.12.2026
 ### Behoben
 - Dateiauswahl übers Widget brach mit „The UTI of the file is not supported“ ab. Die Auswahl lässt jetzt alle Dateien zu; ob eine Datei ein PDF ist oder umgewandelt werden kann, prüft das Skript selbst.

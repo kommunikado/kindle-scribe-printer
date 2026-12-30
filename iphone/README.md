@@ -30,6 +30,7 @@ Datei: [`An Kindle Scribe.js`](An%20Kindle%20Scribe.js)
 2. `KINDLE_ADRESSE` oben eintragen.
 3. Skript-Einstellungen → **Share Sheet Inputs**: File URLs, Images, Text und URLs einschalten.
 4. Optional: kleines Scriptable-Widget auf den Home-Bildschirm, Skript „An Kindle Scribe“ wählen.
+5. Optional: In Scriptable unter **Einstellungen → File Bookmarks** ein Lesezeichen namens **„Kindle“** auf einen Ordner anlegen (z. B. in OneDrive). Dann zeigt das Widget direkt die Dateien darin, neueste oben.
 
 Funktionen:
 - Widget antippen → PDF-Auswahl (Mehrfachauswahl)

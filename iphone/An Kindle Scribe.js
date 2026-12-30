@@ -14,8 +14,11 @@
 //
 // Einstellungen des Skripts -> Share Sheet Inputs: File URLs, Images, Text, URLs einschalten.
 
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const KINDLE_ADRESSE = "DEIN-NAME@kindle.com";   // <- deine Send-to-Kindle-Adresse
+// Name des Ordner-Lesezeichens in Scriptable (Einstellungen -> File Bookmarks), z. B. auf einen OneDrive-Ordner.
+// Gibt es das Lesezeichen, zeigt das Widget direkt die Dateien darin. Sonst öffnet sich die normale Dateiauswahl.
+const LESEZEICHEN = "Kindle";
 const MAX_BYTES = 50 * 1024 * 1024;
 const MAX_ANHAENGE = 25;
 
@@ -190,6 +193,49 @@ function speichere(data, name) {
   return pfad;
 }
 
+
+// Zeigt die Dateien aus dem Lesezeichen-Ordner (neueste oben).
+// Rückgabe: Liste mit Pfad(en), null (kein Lesezeichen / andere Datei wählen) oder "abbruch".
+async function auswahlAusLesezeichen() {
+  let ordner;
+  try {
+    if (!fm.bookmarkExists(LESEZEICHEN)) return null;
+    ordner = fm.bookmarkedPath(LESEZEICHEN);
+  } catch (e) { return null; }
+
+  let dateien = [];
+  try {
+    dateien = fm.listContents(ordner)
+      .filter(n => !n.startsWith("."))
+      .map(n => fm.joinPath(ordner, n))
+      .filter(p => !fm.isDirectory(p))
+      .map(p => { let d = 0; try { d = fm.modificationDate(p).getTime(); } catch (e) {} return { p, d }; })
+      .sort((a, b) => b.d - a.d)
+      .slice(0, 15);
+  } catch (e) {
+    const f = new Alert();
+    f.title = "Ordner nicht lesbar";
+    f.message = `Das Lesezeichen „${LESEZEICHEN}“ ist nicht erreichbar (${e.message}).\nEs öffnet sich die normale Dateiauswahl.`;
+    f.addAction("OK"); await f.presentAlert();
+    return null;
+  }
+
+  const a = new Alert();
+  a.title = "An Kindle Scribe";
+  a.message = dateien.length ? `Ordner „${ordner.split("/").pop()}“ – neueste zuerst` : `Ordner „${ordner.split("/").pop()}“ ist leer.`;
+  for (const x of dateien) a.addAction(x.p.split("/").pop());
+  a.addAction("Andere Datei wählen …");
+  a.addCancelAction("Abbrechen");
+  const r = await a.presentSheet();
+  if (r === -1) return "abbruch";
+  if (r >= dateien.length) return null;
+
+  const pfad = dateien[r].p;
+  // Datei aus der Cloud laden, falls sie noch nicht auf dem iPhone liegt (iCloud); andere Anbieter laden beim Lesen
+  try { const ic = FileManager.iCloud(); if (!ic.isFileDownloaded(pfad)) await ic.downloadFileFromiCloud(pfad); } catch (e) {}
+  return [pfad];
+}
+
 // ================= Eingaben sammeln =================
 const fertig = [];     // Pfade fertiger PDFs
 const abgelehnt = [];  // Hinweise
@@ -249,12 +295,18 @@ if (hatEingabe) {
   }
 } else {
   let pfade = [];
+  const ausOrdner = await auswahlAusLesezeichen();
+  if (ausOrdner === "abbruch") { Script.complete(); return; }
+  if (ausOrdner) {
+    pfade = ausOrdner;
+  } else {
   // Keine Typ-Vorgabe: iOS meldete sonst "The UTI of the file is not supported".
   // Die Prüfung (PDF? umwandelbar?) übernimmt das Skript selbst.
   try { pfade = await DocumentPicker.open(); }
   catch (e) {
     try { pfade = [await DocumentPicker.openFile()]; }
     catch (e2) { Script.complete(); return; }
+  }
   }
   for (const p of pfade) await verarbeiteDatei(p);
 }

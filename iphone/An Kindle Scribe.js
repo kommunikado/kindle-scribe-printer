@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // icon-color: deep-gray; icon-glyph: book-open;
 //
-// "An Kindle Scribe" – Scriptable-Skript fürs iPhone
+// "An Kindle Scribe" – Scriptable-Skript fürs iPhone   (Version siehe VERSION unten, Changelog in CHANGELOG.md)
 // - Als Widget: Tippen öffnet die Dateiauswahl (PDFs, Bilder, Textdateien)
 // - Im Teilen-Menü (Share Sheet): schickt geteilte Dateien, Fotos, Texte oder PDF-Links
 // - Prüft jede Datei: Ist es ein echtes PDF? Wenn nein, wird umgewandelt:
@@ -14,6 +14,7 @@
 //
 // Einstellungen des Skripts -> Share Sheet Inputs: File URLs, Images, Text, URLs einschalten.
 
+const VERSION = "1.2.0";
 const KINDLE_ADRESSE = "DEIN-NAME@kindle.com";   // <- deine Send-to-Kindle-Adresse
 const MAX_BYTES = 50 * 1024 * 1024;
 const MAX_ANHAENGE = 25;
@@ -39,6 +40,9 @@ if (config.runsInWidget) {
   const s = w.addText("Tippen → Datei senden");
   s.font = Font.systemFont(11);
   s.textColor = new Color("#C8C8C8");
+  const v = w.addText("v" + VERSION);
+  v.font = Font.systemFont(8);
+  v.textColor = new Color("#8A94A0");
   w.url = URLScheme.forRunningScript();
   Script.setWidget(w);
   Script.complete();
@@ -245,8 +249,13 @@ if (hatEingabe) {
   }
 } else {
   let pfade = [];
-  try { pfade = await DocumentPicker.open(["com.adobe.pdf", "public.image", "public.plain-text"], true); }
-  catch (e) { Script.complete(); return; }
+  // Keine Typ-Vorgabe: iOS meldete sonst "The UTI of the file is not supported".
+  // Die Prüfung (PDF? umwandelbar?) übernimmt das Skript selbst.
+  try { pfade = await DocumentPicker.open(); }
+  catch (e) {
+    try { pfade = [await DocumentPicker.openFile()]; }
+    catch (e2) { Script.complete(); return; }
+  }
   for (const p of pfade) await verarbeiteDatei(p);
 }
 
@@ -265,7 +274,7 @@ if (versand.length > MAX_ANHAENGE) {
 if (abgelehnt.length > 0) {
   const a = new Alert();
   a.title = versand.length ? "Nicht alles wird gesendet" : "Nichts zu senden";
-  a.message = abgelehnt.join("\n\n");
+  a.message = abgelehnt.join("\n\n") + `\n\nAn Kindle Scribe v${VERSION}`;
   a.addAction(versand.length ? "Rest senden" : "OK");
   if (versand.length) a.addCancelAction("Abbrechen");
   const r = await a.presentAlert();
@@ -277,7 +286,7 @@ const mail = new Mail();
 mail.toRecipients = [KINDLE_ADRESSE];
 // Betreff bewusst NICHT "convert" – sonst wird das PDF umgewandelt und ist nicht mehr direkt beschreibbar
 mail.subject = versand.length === 1 ? versand[0].split("/").pop().replace(/\.pdf$/i, "") : `${versand.length} Dokumente`;
-mail.body = umgewandelt.length ? `In PDF umgewandelt: ${umgewandelt.join(", ")}` : " ";
+mail.body = (umgewandelt.length ? `In PDF umgewandelt: ${umgewandelt.join(", ")}\n\n` : "") + `An Kindle Scribe v${VERSION}`;
 for (const p of versand) mail.addFileAttachment(p);
 
 await mail.send();   // öffnet die fertige Mail – nur noch "Senden" tippen

@@ -2,6 +2,10 @@
 
 Alle Änderungen am Scriptable-Skript, neueste oben. Versionen nach dem Schema Haupt.Neben.Fehlerbehebung.
 
+## [1.3.1] – 30.12.2026
+### Behoben
+- Beim Start über „Teilen“ ohne übergebene Datei (z. B. weil „Share Sheet Inputs“ nicht eingeschaltet ist) öffnete sich die iCloud-Auswahl. Jetzt erscheint stattdessen ein Hinweis, welche Einstellung fehlt.
+
 ## [1.3.0] – 30.12.2026
 ### Neu
 - Ordner-Lesezeichen: Gibt es in Scriptable unter Einstellungen → File Bookmarks ein Lesezeichen namens „Kindle“ (z. B. auf einen OneDrive-Ordner), zeigt das Widget beim Antippen direkt die Dateien darin, die neuesten oben (bis zu 15). „Andere Datei wählen …“ öffnet weiterhin die normale Dateiauswahl.

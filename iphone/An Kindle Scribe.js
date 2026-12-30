@@ -14,7 +14,7 @@
 //
 // Einstellungen des Skripts -> Share Sheet Inputs: File URLs, Images, Text, URLs einschalten.
 
-const VERSION = "1.3.0";
+const VERSION = "1.3.1";
 const KINDLE_ADRESSE = "DEIN-NAME@kindle.com";   // <- deine Send-to-Kindle-Adresse
 // Name des Ordner-Lesezeichens in Scriptable (Einstellungen -> File Bookmarks), z. B. auf einen OneDrive-Ordner.
 // Gibt es das Lesezeichen, zeigt das Widget direkt die Dateien darin. Sonst öffnet sich die normale Dateiauswahl.
@@ -293,6 +293,15 @@ if (hatEingabe) {
     try { fertig.push(speichere(textZuPdf(texte.join("\n\n"), "Notiz " + zeitstempel()), "Notiz_" + zeitstempel())); umgewandelt.push("Text"); }
     catch (e) { abgelehnt.push(`Text – Umwandlung fehlgeschlagen (${e.message})`); }
   }
+} else if (config.runsInActionExtension) {
+  // Über "Teilen" gestartet, aber nichts übergeben -> Einstellung fehlt
+  const h = new Alert();
+  h.title = "Nichts empfangen";
+  h.message = "Das Foto bzw. die Datei ist nicht beim Skript angekommen.\n\nIn Scriptable: Skript öffnen → unten links Einstellungen (Schieberegler) → „Share Sheet Inputs“ → Images, File URLs, Text und URLs einschalten.\n\nAn Kindle Scribe v" + VERSION;
+  h.addAction("OK");
+  await h.presentAlert();
+  Script.complete();
+  return;
 } else {
   let pfade = [];
   const ausOrdner = await auswahlAusLesezeichen();

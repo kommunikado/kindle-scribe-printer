@@ -41,7 +41,11 @@ Log: `%APPDATA%\KindleScribe\send.log`
 
 ## iPhone
 
-A Shortcuts recipe and a [Scriptable](https://scriptable.app) script with home-screen widget are in [`iphone/`](iphone/) (instructions in German).
+Two simple iOS Shortcuts (recommended) and an optional [Scriptable](https://scriptable.app) widget are in [`iphone/`](iphone/) (instructions in German): one for photos, mails and documents, one for links shared from Edge, Chrome & co.
+
+## Changelog
+
+See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Uninstall
 
